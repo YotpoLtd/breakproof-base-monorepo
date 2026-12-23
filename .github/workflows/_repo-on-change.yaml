@@ -268,22 +268,13 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      # OX Agent: [javascript-sensitive-data-protection] the App credentials come from org secrets and the minted token is limited to the listed permissions
-      - name: Generate GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
-        with:
-          app-id: ${{ secrets.GITOPS_WORKFLOW_APP_ID }}
-          private-key: ${{ secrets.GITOPS_WORKFLOW_APP_PRIVATE_KEY }}
-          permission-contents: read
-
       - name: Check out code
         if: ${{ needs.basics.outputs.is-autorelease-enabled }}
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           ref: ${{ github.head_ref }}
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ secrets.AUTORELEASE_BOT_TOKEN }}
 
       - uses: ./.github/actions/setup-pnpm
         if: ${{ needs.basics.outputs.is-autorelease-enabled }}
@@ -662,20 +653,11 @@ jobs:
       needs.basics.outputs.is-code-import}}
     runs-on: ubuntu-latest
     steps:
-      # OX Agent: [javascript-sensitive-data-protection] the App credentials come from org secrets and the minted token is limited to the listed permissions
-      - name: Generate GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
-        with:
-          app-id: ${{ secrets.GITOPS_WORKFLOW_APP_ID }}
-          private-key: ${{ secrets.GITOPS_WORKFLOW_APP_PRIVATE_KEY }}
-          permission-contents: write
-
       - name: Check out code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ secrets.AUTORELEASE_BOT_TOKEN }}
 
       - uses: ./.github/actions/setup-pnpm
         with:
@@ -687,7 +669,7 @@ jobs:
 
       - uses: ./.github/actions/release
         with:
-          AUTORELEASE_BOT_TOKEN: ${{ steps.app-token.outputs.token }}
+          AUTORELEASE_BOT_TOKEN: ${{ secrets.AUTORELEASE_BOT_TOKEN }}
           autorelease-bot-name: ${{ vars.AUTORELEASE_BOT_NAME }}
           autorelease-bot-email: ${{ vars.AUTORELEASE_BOT_EMAIL }}
           package-filter: '[${{ needs.basics.outputs.git-diff-base }}]'
